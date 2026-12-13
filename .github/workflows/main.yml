@@ -1,0 +1,50 @@
+name: 실거래 갱신
+
+on:
+  schedule:
+    - cron: '0 19 * * *'   # 매일 한국시간 새벽 4시 (UTC 19시)
+  workflow_dispatch:        # Actions 화면의 Run workflow 버튼
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 실거래 받아오기
+        env:
+          SERVICE_KEY: ${{ secrets.SERVICE_KEY }}
+        run: node update.mjs
+
+      - name: 받은 자료 저장
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data.json
+          git diff --staged --quiet || (git commit -m "실거래 자동 갱신 $(TZ=Asia/Seoul date +%F)" && git push)
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: 페이지 공개
+        id: deploy
+        uses: actions/deploy-pages@v4
