@@ -2,7 +2,7 @@ name: 실거래 갱신
 
 on:
   schedule:
-    - cron: '0 19 * * *'   # 매일 한국시간 새벽 4시 (UTC 19시)
+    - cron: '43 21,9 * * *'   # 매일 한국시간 새벽 4시 (UTC 19시)
   workflow_dispatch:        # Actions 화면의 Run workflow 버튼
 
 permissions:
